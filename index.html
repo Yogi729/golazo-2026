@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GOLAZO 2026 — El Mejor Gol del Mundial</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon-green: #00ff87;
+      --neon-blue: #00d4ff;
+      --neon-gold: #ffd700;
+      --neon-red: #ff003c;
+      --dark-bg: #040810;
+      --dark-card: #080f1f;
+      --dark-border: #0a1628;
+      --glass: rgba(0, 212, 255, 0.05);
+      --glass-border: rgba(0, 212, 255, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--dark-bg);
+      color: #e0e8ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* FONDO ANIMADO */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(0, 255, 135, 0.04) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(0, 212, 255, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 90%, rgba(255, 215, 0, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* GRID LINES */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 40px 20px 30px;
+      border-bottom: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(0,212,255,0.05) 0%, transparent 100%);
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      padding: 4px 16px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      animation: pulse-border 2s infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 5px rgba(0,255,135,0.3); }
+      50% { box-shadow: 0 0 20px rgba(0,255,135,0.7), 0 0 40px rgba(0,255,135,0.3); }
+    }
+
+    .site-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(32px, 6vw, 72px);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-green) 50%, var(--neon-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      letter-spacing: 2px;
+    }
+
+    .site-subtitle {
+      margin-top: 10px;
+      font-size: 14px;
+      color: rgba(224, 232, 255, 0.5);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .ball-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+      display: block;
+      animation: spin-ball 8s linear infinite;
+    }
+
+    @keyframes spin-ball {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* NAV */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 8px 20px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: rgba(224, 232, 255, 0.7);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+      background: rgba(0, 212, 255, 0.08);
+    }
+
+    /* AUTH SECTION */
+    .auth-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 24px;
+    }
+
+    .user-info {
+      font-size: 12px;
+      color: var(--neon-green);
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 10px 24px;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+      color: #000;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(0, 255, 135, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--neon-red);
+      color: var(--neon-red);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 0, 60, 0.1);
+      box-shadow: 0 0 15px rgba(255, 0, 60, 0.3);
+    }
+
+    /* MAIN LAYOUT */
+    .main-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .main-container { grid-template-columns: 1fr; }
+    }
+
+    /* CARDS DE GOLES */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .goal-card {
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      transition: all 0.4s;
+      position: relative;
+    }
+
+    .goal-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .goal-card:hover::before { opacity: 1; }
+
+    .goal-card:hover {
+      border-color: rgba(0, 212, 255, 0.4);
+      box-shadow: 0 8px 40px rgba(0, 212, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .video-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.3);
+      transition: background 0.3s;
+    }
+
+    .video-wrapper:hover .video-overlay { background: rgba(0,0,0,0.1); }
+    .video-wrapper:hover .video-thumb { transform: scale(1.05); }
+
+    .play-btn {
+      width: 60px;
+      height: 60px;
+      background: rgba(0, 212, 255, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+    }
+
+    .video-wrapper:hover .play-btn {
+      transform: scale(1.1);
+      box-shadow: 0 0 50px rgba(0, 212, 255, 0.8);
+    }
+
+    iframe.video-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-stage {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--neon-blue);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .card-player {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .card-match {
+      font-size: 13px;
+      color: rgba(224, 232, 255, 0.5);
+      margin-bottom: 4px;
+    }
+
+    .card-minute {
+      display: inline-block;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: var(--neon-gold);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 2px 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: rgba(224, 232, 255, 0.4);
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 12px;
+    }
+
+    .vote-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vote-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--neon-green);
+      line-height: 1;
+    }
+
+    .vote-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: rgba(224, 232, 255, 0.4);
+      text-transform: uppercase;
+    }
+
+    .vote-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 10px 18px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: rgba(224, 232, 255, 0.6);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .vote-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 20px rgba(0, 255, 135, 0.3);
+      background: rgba(0, 255, 135, 0.05);
+    }
+
+    .vote-btn.voted {
+      border-color: var(--neon-gold);
+      color: var(--neon-gold);
+      background: rgba(255, 215, 0, 0.08);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+    }
+
+    /* SIDEBAR RANKING */
+    .sidebar {
+      position: relative;
+    }
+
+    .sidebar-sticky {
+      position: sticky;
+      top: 20px;
+    }
+
+    .sidebar-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--neon-gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--dark-card);
+      margin-bottom: 8px;
+      transition: all 0.3s;
+    }
+
+    .rank-item:hover {
+      border-color: rgba(255, 215, 0, 0.3);
+      background: rgba(255, 215, 0, 0.03);
+    }
+
+    .rank-pos {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px;
+      font-weight: 900;
+      min-width: 32px;
+      color: rgba(224, 232, 255, 0.2);
+    }
+
+    .rank-pos.gold { color: var(--neon-gold); }
+    .rank-pos.silver { color: #c0c0c0; }
+    .rank-pos.bronze { color: #cd7f32; }
+
+    .rank-info { flex: 1; min-width: 0; }
+
+    .rank-player {
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-team {
+      font-size: 11px;
+      color: rgba(224, 232, 255, 0.4);
+    }
+
+    .rank-votes {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--neon-green);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      padding: 40px;
+      width: 90%;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .modal::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green), var(--neon-gold));
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none; border: none;
+      color: rgba(224, 232, 255, 0.4);
+      font-size: 20px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover { color: var(--neon-red); }
+
+    .modal-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: rgba(224, 232, 255, 0.4);
+      margin-bottom: 28px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--neon-blue);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(0, 212, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: #e0e8ff;
+      padding: 12px 16px;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .form-input:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+    }
+
+    .form-input::placeholder { color: rgba(224, 232, 255, 0.2); }
+
+    .modal-tabs {
+      display: flex;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .modal-tab {
+      flex: 1;
+      padding: 10px;
+      background: none;
+      border: none;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: rgba(224, 232, 255, 0.4);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.3s;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .modal-tab.active {
+      color: var(--neon-blue);
+      border-bottom-color: var(--neon-blue);
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .msg.success {
+      display: block;
+      background: rgba(0, 255, 135, 0.08);
+      border: 1px solid rgba(0, 255, 135, 0.3);
+      color: var(--neon-green);
+    }
+
+    .msg.error {
+      display: block;
+      background: rgba(255, 0, 60, 0.08);
+      border: 1px solid rgba(255, 0, 60, 0.3);
+      color: var(--neon-red);
+    }
+
+    /* ADMIN PANEL */
+    .admin-bar {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 20px;
+    }
+
+    .admin-section {
+      background: var(--dark-card);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      padding: 24px;
+      display: none;
+    }
+
+    .admin-section.show { display: block; }
+
+    .admin-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--neon-gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* LOADING */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(224, 232, 255, 0.3);
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--glass-border);
+      border-top-color: var(--neon-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(224, 232, 255, 0.2);
+    }
+
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+    .empty-text {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 9999;
+      padding: 16px 24px;
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: var(--dark-card);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      box-shadow: 0 0 30px rgba(0, 255, 135, 0.3);
+    }
+
+    .toast.error {
+      background: var(--dark-card);
+      border: 1px solid var(--neon-red);
+      color: var(--neon-red);
+      box-shadow: 0 0 30px rgba(255, 0, 60, 0.3);
+    }
+
+    /* FILTRO */
+    .filters {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: rgba(224, 232, 255, 0.3);
+      text-transform: uppercase;
+    }
+
+    .filter-chip {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 6px 14px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: rgba(224, 232, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    /* TICKER */
+    .ticker-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      background: linear-gradient(90deg, var(--dark-bg) 0%, #050d1a 50%, var(--dark-bg) 100%);
+      border-top: 1px solid rgba(0, 212, 255, 0.2);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+      overflow: hidden;
+      height: 52px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-label {
+      flex-shrink: 0;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--neon-gold);
+      background: rgba(255, 215, 0, 0.1);
+      border-right: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 0 18px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      animation: ticker-scroll 60s linear infinite;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .ticker-track:hover { animation-play-state: paused; }
+
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-match {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 28px;
+      border-right: 1px solid rgba(0, 212, 255, 0.1);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .ticker-teams {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .ticker-flag { font-size: 18px; line-height: 1; }
+
+    .ticker-vs {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      color: var(--neon-red);
+      letter-spacing: 1px;
+    }
+
+    .ticker-time {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: var(--neon-blue);
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      padding: 3px 8px;
+      letter-spacing: 1px;
+    }
+
+    .ticker-stage {
+      font-size: 10px;
+      color: rgba(224, 232, 255, 0.35);
+      letter-spacing: 1px;
+    }
+
+    .ticker-live {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      color: var(--neon-red);
+      border: 1px solid var(--neon-red);
+      padding: 2px 7px;
+      animation: blink 1s infinite;
+      letter-spacing: 1px;
+    }
+
+    .ticker-score {
+      font-family: 'Orbitron', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--neon-gold);
+      letter-spacing: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 10;
+      margin-top: 60px;
+      border-top: 1px solid var(--glass-border);
+      padding: 32px 20px;
+      text-align: center;
+      background: linear-gradient(0deg, rgba(0,212,255,0.03) 0%, transparent 100%);
+    }
+
+    .footer-made {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: rgba(224,232,255,0.25);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .footer-author {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      border: 1px solid rgba(0,212,255,0.2);
+      padding: 10px 22px;
+      transition: all 0.3s;
+      background: var(--glass);
+    }
+
+    .footer-author:hover {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 20px rgba(0,212,255,0.2);
+      background: rgba(0,212,255,0.08);
+    }
+
+    .footer-li-icon {
+      width: 20px;
+      height: 20px;
+      background: #0077b5;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      font-family: sans-serif;
+      flex-shrink: 0;
+    }
+
+    .footer-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--neon-blue);
+      letter-spacing: 1px;
+    }
+
+    .footer-role {
+      font-size: 11px;
+      color: rgba(224,232,255,0.35);
+      margin-top: 10px;
+      letter-spacing: 1px;
+    }
+
+    /* COUNTER STAT */
+    .stats-bar {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 24px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--dark-card);
+      border: 1px solid var(--glass-border);
+      padding: 12px 20px;
+    }
+
+    .stat-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--neon-blue);
+    }
+
+    .stat-desc {
+      font-size: 11px;
+      color: rgba(224, 232, 255, 0.4);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <span class="ball-icon">⚽</span>
+  <div class="header-badge">Mundial FIFA 2026 · USA · MEX · CAN</div>
+  <h1 class="site-title">GOLAZO 2026</h1>
+  <p class="site-subtitle">Vota por el mejor gol del Mundial</p>
+</header>
+
+<!-- TICKER PARTIDOS -->
+<div class="ticker-wrapper">
+  <div class="ticker-label">⚽ Partidos</div>
+  <div style="overflow:hidden;flex:1">
+    <div class="ticker-track" id="tickerTrack">
+      <!-- contenido generado por JS -->
+    </div>
+  </div>
+</div>
+
+<!-- AUTH BAR -->
+<div class="auth-bar">
+  <div id="userInfo" class="user-info" style="display:none"></div>
+  <button class="btn btn-primary" id="loginBtn" onclick="showModal()">⚡ Registrarse / Votar</button>
+  <button class="btn btn-outline" id="logoutBtn" onclick="logout()" style="display:none">Salir</button>
+</div>
+
+<!-- NAV FILTROS -->
+<nav>
+  <button class="nav-btn active" onclick="filterByStage('all', this)">Todos</button>
+  <button class="nav-btn" onclick="filterByStage('Fase de Grupos', this)">Fase de Grupos</button>
+  <button class="nav-btn" onclick="filterByStage('Octavos de Final', this)">Octavos</button>
+  <button class="nav-btn" onclick="filterByStage('Cuartos de Final', this)">Cuartos</button>
+  <button class="nav-btn" onclick="filterByStage('Semifinal', this)">Semifinal</button>
+  <button class="nav-btn" onclick="filterByStage('Final', this)">Final</button>
+</nav>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div>
+      <div class="stat-number" id="totalGoals">—</div>
+      <div class="stat-desc">Goles registrados</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div>
+      <div class="stat-number" id="totalVotes">—</div>
+      <div class="stat-desc">Votos emitidos</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL (solo visible si eres admin) -->
+<div class="admin-bar" id="adminBar" style="display:none">
+  <div class="admin-section show">
+    <div class="admin-title">⚙ Panel Admin — Agregar Gol</div>
+    <div class="admin-grid">
+      <div>
+        <label class="form-label">Jugador</label>
+        <input class="form-input" id="aPlayer" placeholder="Ej: Lionel Messi"/>
+      </div>
+      <div>
+        <label class="form-label">Equipo</label>
+        <input class="form-input" id="aTeam" placeholder="Ej: Argentina"/>
+      </div>
+      <div>
+        <label class="form-label">Rival</label>
+        <input class="form-input" id="aOpponent" placeholder="Ej: Francia"/>
+      </div>
+      <div>
+        <label class="form-label">Etapa</label>
+        <select class="form-input" id="aStage">
+          <option>Fase de Grupos</option>
+          <option>Octavos de Final</option>
+          <option>Cuartos de Final</option>
+          <option>Semifinal</option>
+          <option>Final</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Fecha del partido</label>
+        <input class="form-input" id="aDate" type="date"/>
+      </div>
+      <div>
+        <label class="form-label">Minuto</label>
+        <input class="form-input" id="aMinute" type="number" placeholder="Ej: 67"/>
+      </div>
+      <div style="grid-column: 1 / -1">
+        <label class="form-label">URL del resumen del partido en YouTube</label>
+        <input class="form-input" id="aUrl" placeholder="https://www.youtube.com/watch?v=... (resumen completo del partido)"/>
+      </div>
+      <div>
+        <label class="form-label">Minuto del gol en el video</label>
+        <input class="form-input" id="aVideoMin" type="number" placeholder="Ej: 4" oninput="calcSeconds()"/>
+        <small style="color:rgba(224,232,255,0.3);font-size:11px">Minuto donde aparece el gol EN EL VIDEO (no en el partido)</small>
+      </div>
+      <div>
+        <label class="form-label">Segundo del gol en el video</label>
+        <input class="form-input" id="aVideoSec" type="number" placeholder="Ej: 32" min="0" max="59" oninput="calcSeconds()"/>
+        <small style="color:rgba(224,232,255,0.3);font-size:11px">Segundo exacto (0-59)</small>
+      </div>
+      <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);padding:12px;display:flex;align-items:center;gap:12px">
+        <div>
+          <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--neon-blue);margin-bottom:4px">SEGUNDOS TOTALES</div>
+          <div id="aSecondsDisplay" style="font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:var(--neon-gold)">0s</div>
+        </div>
+        <div style="font-size:12px;color:rgba(224,232,255,0.35);flex:1">
+          ▶ El video abrirá directo en este momento.<br/>
+          <span style="color:rgba(224,232,255,0.2)">Tip: busca el gol en el resumen, pausa exactamente ahí y mira el tiempo.</span>
+        </div>
+      </div>
+      <input type="hidden" id="aStartSeconds" value="0"/>
+      <div style="grid-column: 1 / -1">
+        <label class="form-label">Descripción (opcional)</label>
+        <input class="form-input" id="aDesc" placeholder="Ej: Golazo de tijera desde fuera del área"/>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addGoal()">+ Agregar Gol</button>
+    <div id="adminMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-container">
+  <!-- GOLES GRID -->
+  <div>
+    <div id="goalsGrid" class="goals-grid">
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <div>Cargando goles...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR RANKING -->
+  <div class="sidebar">
+    <div class="sidebar-sticky">
+      <div class="sidebar-title">🏆 Ranking de Goles</div>
+      <div id="ranking">
+        <div class="loading">
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUTH -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('register', this)">Registrarse</button>
+      <button class="modal-tab" onclick="switchTab('login', this)">Ya tengo cuenta</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register">
+      <div class="modal-title">Únete a GOLAZO 2026</div>
+      <div class="modal-subtitle">Regístrate con tu email para votar por tu gol favorito</div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" id="regEmail" type="email" placeholder="tu@correo.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" id="regPassword" type="password" placeholder="Mínimo 6 caracteres"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="register()">⚡ Crear cuenta y votar</button>
+      <div id="regMsg" class="msg"></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login" style="display:none">
+      <div class="modal-title">Bienvenido de vuelta</div>
+      <div class="modal-subtitle">Ingresa con tu cuenta para votar</div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="tu@correo.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="Tu contraseña"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="login()">Ingresar</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-made">Creado por</div>
+  <a class="footer-author" href="https://www.linkedin.com/in/johan-alexander-angarita" target="_blank" rel="noopener">
+    <div class="footer-li-icon">in</div>
+    <span class="footer-name">Johan Alexander Angarita</span>
+  </a>
+  <div class="footer-role">⚽ GOLAZO 2026 · Mundial FIFA · USA · MEX · CAN</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ═══════════════════════════════════════════
+  // CONFIGURACIÓN SUPABASE
+  // ═══════════════════════════════════════════
+  const SUPABASE_URL = 'https://mgyxplcnhnifqrfnfsfz.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1neXhwbGNuaG5pZnFyZm5mc2Z6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1OTQxNzUsImV4cCI6MjA5NjE3MDE3NX0.YBG7kmZvjC7aeucMufViA6g9ckScm2GRE_2ZNGuZitY';
+  // EMAIL DEL ADMIN (cambia esto por tu email)
+  const ADMIN_EMAIL = 'jaangarita73@gmail.com';
+
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let userVotes = new Set();
+  let allGoals = [];
+  let currentFilter = 'all';
+
+  // ═══════════════════════════════════════════
+  // TICKER DE PARTIDOS MUNDIAL 2026
+  // ═══════════════════════════════════════════
+  const MATCHES = [
+    // EN VIVO
+    { home:'México', homeFlag:'🇲🇽', away:'Polonia', awayFlag:'🇵🇱', stage:'Fase de Grupos · Grupo B', date:'HOY', time:'', score:'2 - 1', live:true },
+    { home:'Argentina', homeFlag:'🇦🇷', away:'Canadá', awayFlag:'🇨🇦', stage:'Fase de Grupos · Grupo D', date:'HOY', time:'', score:'1 - 0', live:true },
+    // PRÓXIMOS
+    { home:'Brasil', homeFlag:'🇧🇷', away:'Croacia', awayFlag:'🇭🇷', stage:'Fase de Grupos · Grupo E', date:'16 Jun', time:'18:00' },
+    { home:'Francia', homeFlag:'🇫🇷', away:'Australia', awayFlag:'🇦🇺', stage:'Fase de Grupos · Grupo A', date:'16 Jun', time:'21:00' },
+    { home:'España', homeFlag:'🇪🇸', away:'Japón', awayFlag:'🇯🇵', stage:'Fase de Grupos · Grupo C', date:'17 Jun', time:'15:00' },
+    { home:'Alemania', homeFlag:'🇩🇪', away:'Ecuador', awayFlag:'🇪🇨', stage:'Fase de Grupos · Grupo F', date:'17 Jun', time:'18:00' },
+    { home:'Portugal', homeFlag:'🇵🇹', away:'Marruecos', awayFlag:'🇲🇦', stage:'Fase de Grupos · Grupo G', date:'17 Jun', time:'21:00' },
+    { home:'Inglaterra', homeFlag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', away:'Senegal', awayFlag:'🇸🇳', stage:'Fase de Grupos · Grupo H', date:'18 Jun', time:'15:00' },
+    { home:'Países Bajos', homeFlag:'🇳🇱', away:'Colombia', awayFlag:'🇨🇴', stage:'Fase de Grupos · Grupo A', date:'18 Jun', time:'18:00' },
+    { home:'Uruguay', homeFlag:'🇺🇾', away:'Corea del Sur', awayFlag:'🇰🇷', stage:'Fase de Grupos · Grupo B', date:'18 Jun', time:'21:00' },
+    { home:'Italia', homeFlag:'🇮🇹', away:'Costa Rica', awayFlag:'🇨🇷', stage:'Fase de Grupos · Grupo C', date:'19 Jun', time:'15:00' },
+    { home:'EE.UU.', homeFlag:'🇺🇸', away:'Ghana', awayFlag:'🇬🇭', stage:'Fase de Grupos · Grupo D', date:'19 Jun', time:'18:00' },
+    { home:'Noruega', homeFlag:'🇳🇴', away:'Arabia Saudita', awayFlag:'🇸🇦', stage:'Fase de Grupos · Grupo E', date:'19 Jun', time:'21:00' },
+    { home:'Bélgica', homeFlag:'🇧🇪', away:'Camerún', awayFlag:'🇨🇲', stage:'Fase de Grupos · Grupo F', date:'20 Jun', time:'15:00' },
+    { home:'Suiza', homeFlag:'🇨🇭', away:'Serbia', awayFlag:'🇷🇸', stage:'Fase de Grupos · Grupo G', date:'20 Jun', time:'18:00' },
+    { home:'Dinamarca', homeFlag:'🇩🇰', away:'Turquía', awayFlag:'🇹🇷', stage:'Fase de Grupos · Grupo H', date:'20 Jun', time:'21:00' },
+  ];
+
+  function buildTicker() {
+    const track = document.getElementById('tickerTrack');
+    // Duplicamos para el loop infinito
+    const html = [...MATCHES, ...MATCHES].map(m => `
+      <div class="ticker-match">
+        ${m.live ? '<span class="ticker-live">● EN VIVO</span>' : ''}
+        <div class="ticker-teams">
+          <span class="ticker-flag">${m.homeFlag}</span>
+          <span>${m.home}</span>
+        </div>
+        ${m.live
+          ? `<span class="ticker-score">${m.score}</span>`
+          : `<span class="ticker-vs">VS</span>`
+        }
+        <div class="ticker-teams">
+          <span>${m.away}</span>
+          <span class="ticker-flag">${m.awayFlag}</span>
+        </div>
+        ${!m.live ? `<span class="ticker-time">${m.date} · ${m.time}</span>` : ''}
+        <span class="ticker-stage">${m.stage}</span>
+      </div>`).join('');
+    track.innerHTML = html;
+  }
+
+  // ═══════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════
+  async function init() {
+    buildTicker();
+    const { data: { session } } = await db.auth.getSession();
+    if (session) await setUser(session.user);
+
+    db.auth.onAuthStateChange(async (event, session) => {
+      if (session) {
+        await setUser(session.user);
+      } else {
+        clearUser();
+      }
+    });
+
+    await loadGoals();
+  }
+
+  async function setUser(user) {
+    currentUser = user;
+    document.getElementById('userInfo').style.display = 'block';
+    document.getElementById('userInfo').textContent = '▶ ' + user.email;
+    document.getElementById('loginBtn').style.display = 'none';
+    document.getElementById('logoutBtn').style.display = 'block';
+
+    // Mostrar panel admin si es el admin
+    if (user.email === ADMIN_EMAIL) {
+      document.getElementById('adminBar').style.display = 'block';
+    }
+
+    await loadUserVotes();
+    renderGoals();
+  }
+
+  function clearUser() {
+    currentUser = null;
+    userVotes.clear();
+    document.getElementById('userInfo').style.display = 'none';
+    document.getElementById('loginBtn').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'none';
+    document.getElementById('adminBar').style.display = 'none';
+    renderGoals();
+  }
+
+  // ═══════════════════════════════════════════
+  // CARGAR DATOS
+  // ═══════════════════════════════════════════
+  async function loadGoals() {
+    const { data, error } = await db
+      .from('goals')
+      .select('*')
+      .order('votes_count', { ascending: false });
+
+    if (!error && data) {
+      allGoals = data;
+      renderGoals();
+      renderRanking();
+      updateStats();
+    }
+  }
+
+  async function loadUserVotes() {
+    if (!currentUser) return;
+    const { data } = await db
+      .from('votes')
+      .select('goal_id')
+      .eq('user_id', currentUser.id);
+    if (data) userVotes = new Set(data.map(v => v.goal_id));
+  }
+
+  function updateStats() {
+    document.getElementById('totalGoals').textContent = allGoals.length;
+    const totalVotes = allGoals.reduce((sum, g) => sum + (g.votes_count || 0), 0);
+    document.getElementById('totalVotes').textContent = totalVotes;
+  }
+
+  // ═══════════════════════════════════════════
+  // RENDERIZADO
+  // ═══════════════════════════════════════════
+  function getYoutubeId(url) {
+    const match = url.match(/(?:v=|youtu\.be\/)([^&\n?#]+)/);
+    return match ? match[1] : null;
+  }
+
+  function renderGoals() {
+    const grid = document.getElementById('goalsGrid');
+    const filtered = currentFilter === 'all'
+      ? allGoals
+      : allGoals.filter(g => g.match_stage === currentFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1/-1">
+          <div class="empty-icon">⚽</div>
+          <div class="empty-text">No hay goles en esta etapa todavía</div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(goal => {
+      const ytId = goal.youtube_id || getYoutubeId(goal.youtube_url) || '';
+      const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
+      const voted = userVotes.has(goal.id);
+      const startSec = goal.start_seconds || 0;
+
+      return `
+        <div class="goal-card" id="card-${goal.id}">
+          <div class="video-wrapper" onclick="playVideo('${goal.id}', '${ytId}', ${startSec})">
+            ${thumb ? `<img class="video-thumb" src="${thumb}" alt="${goal.player_name}"/>` : ''}
+            <div class="video-overlay" id="overlay-${goal.id}">
+              <div class="play-btn">▶</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-stage">${goal.match_stage}</div>
+            <div class="card-player">${goal.player_name}</div>
+            <div class="card-match">${goal.team} vs ${goal.opponent}</div>
+            ${goal.minute ? `<div class="card-minute">⏱ MIN ${goal.minute}'</div>` : ''}
+            ${goal.description ? `<div class="card-desc">"${goal.description}"</div>` : ''}
+            <div class="card-footer">
+              <div class="vote-count">
+                <div class="vote-number" id="vcount-${goal.id}">${goal.votes_count || 0}</div>
+                <div class="vote-label">votos</div>
+              </div>
+              <button class="vote-btn ${voted ? 'voted' : ''}" id="vbtn-${goal.id}" onclick="vote('${goal.id}')">
+                ${voted ? '★ VOTADO' : '☆ VOTAR'}
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderRanking() {
+    const sorted = [...allGoals].sort((a, b) => (b.votes_count || 0) - (a.votes_count || 0)).slice(0, 10);
+    const posClasses = ['gold', 'silver', 'bronze'];
+
+    document.getElementById('ranking').innerHTML = sorted.length === 0
+      ? '<div style="color:rgba(224,232,255,0.2);font-size:12px;text-align:center;padding:20px">Sin votos aún</div>'
+      : sorted.map((g, i) => `
+          <div class="rank-item">
+            <div class="rank-pos ${posClasses[i] || ''}">${i + 1}</div>
+            <div class="rank-info">
+              <div class="rank-player">${g.player_name}</div>
+              <div class="rank-team">${g.team} vs ${g.opponent}</div>
+            </div>
+            <div class="rank-votes">${g.votes_count || 0}</div>
+          </div>`).join('');
+  }
+
+  // ═══════════════════════════════════════════
+  // VIDEO PLAYER
+  // ═══════════════════════════════════════════
+  function playVideo(goalId, ytId, startSeconds) {
+    const overlay = document.getElementById(`overlay-${goalId}`);
+    const wrapper = overlay.parentElement;
+    overlay.style.display = 'none';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'video-frame';
+    iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&start=${startSeconds || 0}`;
+    iframe.allow = 'autoplay; encrypted-media';
+    iframe.allowFullscreen = true;
+    wrapper.appendChild(iframe);
+  }
+
+  // ═══════════════════════════════════════════
+  // VOTAR
+  // ═══════════════════════════════════════════
+  async function vote(goalId) {
+    if (!currentUser) {
+      showModal();
+      return;
+    }
+
+    const btn = document.getElementById(`vbtn-${goalId}`);
+    const counter = document.getElementById(`vcount-${goalId}`);
+    btn.disabled = true;
+
+    if (userVotes.has(goalId)) {
+      // Quitar voto
+      const { error } = await db.from('votes').delete()
+        .eq('user_id', currentUser.id).eq('goal_id', goalId);
+      if (!error) {
+        userVotes.delete(goalId);
+        const goal = allGoals.find(g => g.id === goalId);
+        if (goal) goal.votes_count = Math.max(0, (goal.votes_count || 1) - 1);
+        counter.textContent = allGoals.find(g => g.id === goalId)?.votes_count || 0;
+        btn.className = 'vote-btn';
+        btn.textContent = '☆ VOTAR';
+        showToast('Voto removido', 'error');
+        renderRanking();
+        updateStats();
+      }
+    } else {
+      // Agregar voto
+      const { error } = await db.from('votes').insert({ user_id: currentUser.id, goal_id: goalId });
+      if (!error) {
+        userVotes.add(goalId);
+        const goal = allGoals.find(g => g.id === goalId);
+        if (goal) goal.votes_count = (goal.votes_count || 0) + 1;
+        counter.textContent = allGoals.find(g => g.id === goalId)?.votes_count || 0;
+        btn.className = 'vote-btn voted';
+        btn.textContent = '★ VOTADO';
+        showToast('¡Voto registrado! ⚽', 'success');
+        renderRanking();
+        updateStats();
+      } else {
+        showToast('Error al votar', 'error');
+      }
+    }
+
+    btn.disabled = false;
+  }
+
+  // ═══════════════════════════════════════════
+  // FILTROS
+  // ═══════════════════════════════════════════
+  function filterByStage(stage, btn) {
+    currentFilter = stage;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGoals();
+  }
+
+  // ═══════════════════════════════════════════
+  // AUTH
+  // ═══════════════════════════════════════════
+  async function register() {
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const msg = document.getElementById('regMsg');
+
+    if (!email || !password) {
+      showMsg(msg, 'Completa todos los campos', 'error');
+      return;
+    }
+
+    const { error } = await db.auth.signUp({ email, password });
+    if (error) {
+      showMsg(msg, error.message, 'error');
+    } else {
+      showMsg(msg, '✓ Cuenta creada. Revisa tu email para confirmar (puede estar en spam).', 'success');
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const msg = document.getElementById('loginMsg');
+
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      showMsg(msg, error.message, 'error');
+    } else {
+      closeModal();
+      showToast('¡Bienvenido! ⚽', 'success');
+    }
+  }
+
+  async function logout() {
+    await db.auth.signOut();
+    showToast('Sesión cerrada', 'error');
+  }
+
+  // ═══════════════════════════════════════════
+  // ADMIN — CALCULADORA DE SEGUNDOS
+  // ═══════════════════════════════════════════
+  function calcSeconds() {
+    const min = parseInt(document.getElementById('aVideoMin').value) || 0;
+    const sec = parseInt(document.getElementById('aVideoSec').value) || 0;
+    const total = (min * 60) + sec;
+    document.getElementById('aStartSeconds').value = total;
+    document.getElementById('aSecondsDisplay').textContent = total + 's';
+  }
+
+  // ═══════════════════════════════════════════
+  // ADMIN — AGREGAR GOL
+  // ═══════════════════════════════════════════
+  async function addGoal() {
+    const url = document.getElementById('aUrl').value.trim();
+    const ytId = getYoutubeId(url);
+    const msg = document.getElementById('adminMsg');
+
+    if (!document.getElementById('aPlayer').value || !url || !ytId) {
+      showMsg(msg, 'Jugador y URL del resumen de YouTube son obligatorios', 'error');
+      return;
+    }
+
+    const startSec = parseInt(document.getElementById('aStartSeconds').value) || 0;
+
+    const { error } = await db.from('goals').insert({
+      player_name: document.getElementById('aPlayer').value.trim(),
+      team: document.getElementById('aTeam').value.trim(),
+      opponent: document.getElementById('aOpponent').value.trim(),
+      match_stage: document.getElementById('aStage').value,
+      match_date: document.getElementById('aDate').value || new Date().toISOString().split('T')[0],
+      minute: parseInt(document.getElementById('aMinute').value) || null,
+      description: document.getElementById('aDesc').value.trim() || null,
+      youtube_url: url,
+      youtube_id: ytId,
+      start_seconds: startSec,
+      votes_count: 0
+    });
+
+    if (error) {
+      showMsg(msg, 'Error: ' + error.message, 'error');
+    } else {
+      showMsg(msg, '✓ Gol agregado — el video abre en el segundo ' + startSec, 'success');
+      ['aPlayer','aTeam','aOpponent','aUrl','aMinute','aDesc','aVideoMin','aVideoSec'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('aStartSeconds').value = 0;
+      document.getElementById('aSecondsDisplay').textContent = '0s';
+      await loadGoals();
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  // UI HELPERS
+  // ═══════════════════════════════════════════
+  function showModal() {
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function switchTab(tab, btn) {
+    document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tab-login').style.display = tab === 'login' ? 'block' : 'none';
+    document.querySelectorAll('.modal-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function showMsg(el, text, type) {
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  function showToast(text, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = text;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ═══════════════════════════════════════════
+  // ARRANCAR
+  // ═══════════════════════════════════════════
+  init();
+</script>
+</body>
+</html>
